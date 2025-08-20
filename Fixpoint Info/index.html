@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Orçamento - Fix Point Informática</title>
+  <!-- Logo como favicon - local -->
+  <link rel="icon" type="image/jpeg" href="C:\Users\mpola\OneDrive\Documents\Fixpoint Info\fixpointlogo.jpg">
+  <style>
+    body {
+      margin: 0;
+      background: #f8fafd;
+      font-family: 'Segoe UI', Arial, sans-serif;
+    }
+    .container {
+      max-width: 1080px;
+      background: #fff;
+      margin: 32px auto 28px auto;
+      box-shadow: 0 6px 28px #2563eb12;
+      border-radius: 20px;
+      padding: 36px 36px 32px 36px;
+    }
+    form { display: flex; flex-direction: column; gap: 28px; }
+    .linha-flex { display: flex; flex-wrap: wrap; gap:22px; margin-bottom: 3px; }
+    .col-33 { flex:1 1 33%; min-width:175px;}
+    .col-50 { flex:1 1 48%; min-width:164px;}
+    .col-20 { flex:1 1 95px; max-width:140px;}
+    label {font-weight:600; color:#225; margin-bottom:2.5px; display:block;}
+    input, select, textarea {
+      width:100%; padding:9px 12px; border-radius:8px; border:1.5px solid #d2d6db;
+      background:#f5f9fc; color: #1e2129; font-size: 1.07rem; margin-bottom: 5px; box-sizing: border-box;
+      transition: border-color 0.15s;
+    }
+    input[type="number"] {max-width: 90px;}
+    input:focus,select:focus,textarea:focus{ border-color: #2563eb; outline:none}
+    textarea{ min-height:54px;resize:vertical}
+    .dados-box {
+      border:1.7px solid #c7e2fd; border-radius: 12px; background: #f5fbff;
+      padding:15px 16px 6px 16px; margin-bottom:8px;
+    }
+    .dados-tit {color:#2563eb;font-weight:700; letter-spacing:1px; margin-bottom:3px;}
+    .logo-fixpoint { max-height:50px; max-width:120px; border-radius:7px; margin-bottom:6px}
+    .linha-form {display: flex; gap:12px;}
+    .add-btn {
+      background: #2563eb; color:#fff; font-weight:600; border:none; border-radius:8px;
+      padding: 10px 18px; margin-top:22px; height:41px;
+      cursor:pointer; transition: background 0.19s; font-size:1.05rem;
+    }
+    .add-btn:hover {background:#1746b3;}
+    .itens-tabela {
+      width:100%; border-collapse:collapse; font-size:1rem;
+    }
+    .itens-tabela th, .itens-tabela td {
+      border:1px solid #e1e6f2; padding:7px 7px; text-align:left;
+    }
+    .itens-tabela th { background:#e7effd; color:#2563eb; font-weight:700; }
+    .tabela-total { font-weight: 700; text-align:right; font-size:1.08rem;}
+    .totais input { width:90px; }
+    /* Botões de pagamento tipo chip */
+    .pay-group { display:flex; gap:16px;}
+    .pay-chip {
+      display:block; padding:10px 28px; border-radius:22px; border:2px solid #d1d5db;
+      background:#f6f8fa; font-weight:600; color:#1e293b; cursor:pointer;
+      box-shadow:0 2px 8px #2563eb16; transition:all 0.16s;
+      margin-bottom:0;
+    }
+    .pay-chip.selected, .pay-chip:hover {
+      border-color:#2563eb; background:#2563eb; color:#fff;
+    }
+    .pay-group input[type="radio"] { display:none; }
+    .hidden { display:none!important;}
+    .btn-pdf {
+      background: #2563eb; color: #fff; border:none; border-radius:10px;
+      padding: 16px; font-size:1.14rem; font-weight:800; width:91%; margin:32px auto 0 auto;
+      cursor:pointer; display:block;
+      box-shadow: 0 3px 13px #2563eb18;
+      transition: background 0.17s;
+      letter-spacing:1.1px;
+    }
+    .btn-pdf:hover { background: #1746b3; }
+    .feedback { display:block; margin-top:4px; text-align:center; font-weight:600;}
+    .feedback.ok { color: #22c55e;}
+    .feedback.erro { color: #ef4444;}
+    .hist-box {
+      margin: 45px 0 0 0;
+      background: #f1f6ff; padding: 16px 16px 8px 16px; border-radius: 11px;
+      box-shadow: 0 1px 8px #2563eb1a;
+    }
+    .hist-title { font-size:1.16rem; color:#1a2240;font-weight:700; }
+    .hist-iten {
+      border-bottom:1px solid #e4ebfa; padding:6px 0 2px 0; font-size:0.98rem; color:#445;
+      display:flex;justify-content:space-between;align-items: center;
+    }
+    .hist-btn {
+      background:#2563eb;color:#fff; border:none; border-radius:5px; padding:3px 10px; font-weight:600; margin-left:2px;cursor:pointer;
+    }
+    .hist-btn.del { background:#ef4444;}
+    @media (max-width:970px){
+      .container {padding:11px 2vw;max-width:100vw;}
+      .linha-flex .col, .col-33,.col-50,.col-20 {min-width:100px;}
+    }
+    @media (max-width:550px){
+      .linha-flex {gap:7px;}
+    }
+    .botoes-acoes {
+  display: flex;
+  gap: 18px;
+  margin: 24px 0 0 0;
+  justify-content: center;
+  align-items: center;
+}
+.btn-pdf.azul {
+  background: #2563eb;
+}
+.btn-pdf.azul:hover {
+  background: #1746b3;
+}
+.btn-pdf.verde {
+  background: #22c55e;
+}
+.btn-pdf.verde:hover {
+  background: #178b3a;
+}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <form id="orcForm" autocomplete="off">
+      <div style="display:flex;justify-content: space-between;align-items: center;">
+        <img class="logo-fixpoint" id="logoHTML"
+          src="C:\Users\mpola\OneDrive\Documents\Fixpoint Info\fixpointlogo.jpg"
+          alt="Logo Fix Point Informática"
+        />
+        <div style="text-align:right;font-size:1.16rem;font-weight:bold;color:#193077;">
+          <div>ORÇAMENTO</div>
+          <div style="font-weight: 500; color:#666; font-size:1.09rem;">Fix Point Informática</div>
+          <a href="https://www.instagram.com/fixpoint_info" style="color:#0A66C2;font-weight:500;font-size:0.98rem" target="_blank">&#x1F465; Instagram</a><br>
+          <a href="https://wa.me/5513974235962" style="color:#19bb13;font-weight:500;font-size:0.98rem" target="_blank">&#x1F4F2; WhatsApp</a>
+        </div>
+      </div>
+      <div class="linha-flex">
+        <div class="col-33">
+          <label>Nº do Orçamento:</label>
+          <input type="text" id="numOrcamento" readonly>
+        </div>
+        <div class="col-33">
+          <label>Data:</label>
+          <input type="text" id="dataOrcamento" readonly>
+        </div>
+      </div>
+      <div class="dados-box">
+        <div class="dados-tit">Dados do Cliente</div>
+        <div class="linha-flex">
+          <div class="col-33" style="position:relative;">
+  <label>Nome: *</label>
+  <input type="text" id="cliente" required autocomplete="off">
+  <span style="position:absolute;top:37px;right:44px; cursor:pointer;" title="Buscar Cliente" onclick="abrirBuscaCliente()">
+    🔍
+  </span>
+  <span style="position:absolute;top:37px;right:16px; cursor:pointer; color:#22c55e;" title="Cadastrar Novo Cliente" onclick="abrirCadastroCliente()">
+    +
+  </span>
+</div>
+
+          <div class="col-33">
+            <label>Rua/Bairro: *</label>
+            <input type="text" id="endereco" required>
+          </div>
+          <div class="col-33">
+            <label>Email:</label>
+            <input type="email" id="email">
+          </div>
+        </div>
+        <div class="linha-flex">
+          <div class="col-33">
+            <label>Cidade: *</label>
+            <input type="text" id="cidade" required>
+          </div>
+          <div class="col-20">
+            <label>UF: *</label>
+            <input type="text" id="estado" maxlength="2" required>
+          </div>
+          <div class="col-33">
+            <label>Whatsapp/Tel: *</label>
+            <input type="text" id="tel" required>
+          </div>
+        </div>
+      </div>
+      <div class="linha-flex">
+        <div class="col-33">
+          <label>Prazo de Entrega:</label>
+          <input type="text" id="prazo" placeholder="Ex: 3 dias úteis">
+        </div>
+        <div class="col-50">
+          <label>Forma de Pagamento: *</label>
+          <div class="pay-group" id="payGroup">
+            <input type="radio" id="radioDinheiro" name="pagamento" value="Dinheiro">
+            <label for="radioDinheiro" class="pay-chip" tabindex="0">Dinheiro</label>
+            <input type="radio" id="radioPix" name="pagamento" value="Pix">
+            <label for="radioPix" class="pay-chip" tabindex="0">Pix</label>
+            <input type="radio" id="radioCartao" name="pagamento" value="Cartão">
+            <label for="radioCartao" class="pay-chip" tabindex="0">Cartão</label>
+          </div>
+        </div>
+        <div class="col-20">
+          <div id="parcelasDiv" class="hidden">
+            <label>Parcelas</label>
+            <input type="number" id="parcelas" min="1" value="1">
+          </div>
+        </div>
+      </div>
+      <div>
+        <label>Itens do Orçamento:</label>
+        <div class="linha-flex" style="gap:10px;">
+          <div class="col-20">
+            <label>Qtd.</label>
+            <input id="quantidadeItem" type="number" min="1" step="1" value="1">
+          </div>
+          <div class="col-50">
+            <label>Descrição</label>
+            <input id="nomeItem" placeholder="Descrição do item/serviço">
+          </div>
+          <div class="col-20">
+            <label>Valor Unit. (R$)</label>
+            <input id="valorItem" type="number" min="0" step="0.01" placeholder="0.00">
+          </div>
+          <button class="add-btn" type="button" onclick="addItem()">Adicionar</button>
+        </div>
+        <table class="itens-tabela" id="itensTabela" style="margin-top:8px;">
+          <thead><tr><th>UN.</th><th>DISCRIMINAÇÃO DOS PRODUTOS</th><th>VALOR UNIT.</th><th>TOTAL</th><th>AÇÃO</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div class="tabela-total">Subtotal: R$ <span id="subtotal">0.00</span></div>
+        <div class="totais">
+          Desconto: <input type="number" id="desconto" value="0" step="0.01" min="0" max="99999">
+          &nbsp;&nbsp;TOTAL: R$ <span id="total">0.00</span>
+        </div>
+      </div>
+      <label>Descrição do serviço/problema/devolutiva técnica:</label>
+      <textarea id="descTecnica" placeholder="Detalhe do problema, serviço solicitado, laudo etc" rows="4"></textarea>
+      <div class="botoes-acoes">
+  <button class="btn-pdf azul" type="button" onclick="gerarPDF()">Gerar Orçamento</button>
+  <button class="btn-pdf verde" type="button" onclick="gerarEtiqueta()">Gerar Etiqueta</button>
+</div>
+<span id="feedback" class="feedback"></span>
+
+    </form>
+
+    <!-- Histórico -->
+    <div class="hist-box" id="histBox">
+      <div class="hist-title">Histórico de Orçamentos</div>
+      <div id="histLista"></div>
+    </div>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+let itens = [];
+let buscaFiltrados = [];
+let parcelasDiv;
+
+document.addEventListener('DOMContentLoaded', function(){
+  parcelasDiv = document.getElementById('parcelasDiv');
+
+  // Orçamento numeração e data
+  let numOrcamentoInput = document.getElementById('numOrcamento');
+  function getOrcamentoNumber(){
+    let last = localStorage.getItem('lastOrcamento') || '0';
+    let atual = parseInt(last)+1;
+    localStorage.setItem('lastOrcamento', atual);
+    return String(atual).padStart(4, '0');
+  }
+  numOrcamentoInput.value = getOrcamentoNumber();
+  document.getElementById('dataOrcamento').value = new Date().toLocaleDateString('pt-BR');
+
+  // Atualiza tabela/histórico/desconto
+  atualizaTabela();
+  exibeHistorico();
+  document.getElementById('desconto').addEventListener('input', atualizarTotais);
+
+  // --- BUSCA DE CLIENTE ---
+  document.getElementById('buscaClienteInput').addEventListener('input', listarBuscaCliente);
+
+  // --- CHIPS DE PAGAMENTO ---
+  const payChips = document.querySelectorAll('.pay-chip');
+  payChips.forEach(label => {
+   label.onclick = function() {
+  payChips.forEach(chip => chip.classList.remove('selected'));
+  label.classList.add('selected');
+  label.previousElementSibling.checked = true; // pega o <input> correspondente
+  mostraParcelasRadio();
+}
+
+    label.onkeypress = function(e){
+      if(e.key===" "||e.key==="Enter"){
+        label.onclick();
+      }
+    }
+  });
+
+  // Atualiza campo parcelas na inicialização
+  mostraParcelasRadio();
+});
+
+// ------ RESTO DAS FUNÇÕES DO SEU SISTEMA (não mexa nem tire linhas) ------
+
+function atualizaTabela(){
+  const tbody = document.querySelector("#itensTabela tbody");
+  tbody.innerHTML = "";
+  itens.forEach((item,i)=>{
+    let tr = document.createElement("tr");
+    tr.innerHTML = `<td>${item.qtd}</td>
+    <td>${item.nome}</td>
+    <td>R$ ${Number(item.valor).toFixed(2)}</td>
+    <td>R$ ${(item.qtd*item.valor).toFixed(2)}</td>
+    <td><button onclick="removerItem(${i})" title="Remover" style="color:#fff;background:#ef4444;cursor:pointer;border:none;padding:2px 9px;border-radius:6px;">x</button></td>`;
+    tbody.appendChild(tr);
+  });
+  atualizarTotais();
+}
+function addItem(){
+  let qtd = parseInt(document.getElementById('quantidadeItem').value)||1;
+  let nome = document.getElementById('nomeItem').value.trim();
+  let valor = parseFloat(document.getElementById('valorItem').value);
+  if(!nome || isNaN(valor) || valor<=0){
+    exibirFeedback("Preencha quantidade, item e valor corretamente!", 'erro');
+    return;
+  }
+  itens.push({qtd, nome, valor});
+  document.getElementById('quantidadeItem').value = 1;
+  document.getElementById('nomeItem').value = "";
+  document.getElementById('valorItem').value = "";
+  exibirFeedback("");
+  atualizaTabela();
+}
+function removerItem(idx){
+  itens.splice(idx,1);
+  atualizaTabela();
+}
+function atualizarTotais(){
+  let subtotal = itens.reduce((s,el)=>s+(parseFloat(el.valor)*parseFloat(el.qtd||1)),0);
+  document.getElementById('subtotal').innerText = subtotal.toFixed(2);
+  let desconto = parseFloat(document.getElementById('desconto').value)||0;
+  let total = Math.max(subtotal-desconto,0);
+  document.getElementById('total').innerText = total.toFixed(2);
+}
+
+// ------------- BUSCA E AUTOPREENCHIMENTO DE CLIENTES -------------
+function abrirBuscaCliente(){
+  document.getElementById('modalBuscaCliente').style.display='block';
+  document.getElementById('buscaClienteInput').value = "";
+  document.getElementById('buscaClienteInput').focus();
+  listarBuscaCliente();
+}
+function fecharBuscaCliente(){
+  document.getElementById('modalBuscaCliente').style.display='none';
+}
+function listarBuscaCliente(){
+  let termo = document.getElementById('buscaClienteInput').value.trim().toLowerCase();
+  let clientes = JSON.parse(localStorage.getItem('clientesFP')||'[]');
+  buscaFiltrados = clientes.filter(c =>
+    c.nome.toLowerCase().includes(termo) ||
+    (c.tel||"").toLowerCase().includes(termo) ||
+    (c.email||"").toLowerCase().includes(termo)
+  );
+  let html = buscaFiltrados.length ?
+    buscaFiltrados.map((c,i)=>`<div style="padding:6px 0;border-bottom:1px solid #eee;cursor:pointer" onclick="selecionarClienteBusca(${i})"><b>${c.nome}</b> ${c.tel? '· '+c.tel : ''} ${c.email? '· '+c.email: ''}</div>`).join('')
+    : `<div style="color:#888;padding:8px;">Nenhum cliente encontrado.</div>`;
+  document.getElementById('resultBuscaCliente').innerHTML = html;
+}
+function selecionarClienteBusca(idx){
+  let c = buscaFiltrados[idx];
+  if(c){
+    document.getElementById('cliente').value = c.nome;
+    document.getElementById('email').value = c.email||"";
+    document.getElementById('tel').value = c.tel||"";
+    document.getElementById('endereco').value = c.endereco||"";
+    document.getElementById('cidade').value = c.cidade||"";
+    document.getElementById('estado').value = c.estado||"";
+    fecharBuscaCliente();
+    document.getElementById('cliente').focus();
+  }
+}
+function abrirCadastroCliente(){
+  window.open('clientes.html','_blank');
+}
+
+// ------------ CHIPS DE PAGAMENTO: campo de parcelas ------------
+function mostraParcelasRadio(){
+  if(document.getElementById('radioCartao').checked){
+    parcelasDiv.classList.remove('hidden');
+  }else{
+    parcelasDiv.classList.add('hidden');
+  }
+}
+
+// ---- FEEDBACK, HISTÓRICO, PDF, ETIQUETA: IDÊNTICO AO SEU CÓDIGO ANTIGO ----
+
+function exibirFeedback(msg, tipo) {
+  let el = document.getElementById('feedback');
+  el.innerText = msg;
+  el.className = "feedback " + (tipo||"");
+  if(msg) setTimeout(()=>{el.innerText="";}, 3000);
+}
+function salvarNoHistorico(data){
+  let historico = JSON.parse(localStorage.getItem('orcHistFixpoint')||'[]');
+  historico.unshift(data);
+  while(historico.length>100) historico.pop();
+  localStorage.setItem('orcHistFixpoint', JSON.stringify(historico));
+  exibeHistorico();
+}
+function exibeHistorico(){
+  let hist = JSON.parse(localStorage.getItem('orcHistFixpoint')||'[]');
+  let html = hist.length ? "" : "<div style='color:#999;font-weight:500;'>Nenhum orçamento salvo ainda.</div>";
+  hist.forEach(o=>{
+    html += `<div class="hist-iten">
+      <span><b>Nº:</b> ${o.num} - <b>${o.cliente}</b> (${o.data})</span>
+      <span>
+        <button class="hist-btn" onclick="exibeOrc('${o.num}')">Ver</button>
+        <button class="hist-btn" onclick="geraPdfHist('${o.num}')">PDF</button>
+        <button class="hist-btn del" onclick="delOrc('${o.num}')">DEL</button>
+      </span>
+    </div>`;
+  });
+  document.getElementById('histLista').innerHTML = html;
+}
+function exibeOrc(num){
+  let o = JSON.parse(localStorage.getItem('orcHistFixpoint')||'[]').find(o=>o.num==num);
+  if(!o) return;
+  document.getElementById('numOrcamento').value = o.num;
+  document.getElementById('dataOrcamento').value = o.data;
+  document.getElementById('cliente').value = o.cliente;
+  document.getElementById('endereco').value = o.endereco;
+  document.getElementById('cidade').value = o.cidade;
+  document.getElementById('estado').value = o.estado;
+  document.getElementById('tel').value = o.tel;
+  document.getElementById('email').value = o.email;
+  document.getElementById('prazo').value = o.prazo;
+  itens = o.itens; atualizaTabela();
+  document.getElementById('descTecnica').value = o.descTecnica;
+  document.getElementById('desconto').value = o.desconto;
+  atualizarTotais();
+  document.querySelectorAll('.pay-chip').forEach(x=>x.classList.remove('selected'));
+  let idx = ["Dinheiro","Pix","Cartão"].indexOf(o.pagamento);
+  if(idx>=0){
+    document.querySelectorAll('.pay-group input')[idx].checked = true;
+    document.querySelectorAll('.pay-chip')[idx].classList.add('selected');
+    mostraParcelasRadio();
+    if(o.pagamento==="Cartão" && o.parcelas){
+      document.getElementById('parcelas').value = o.parcelas;
+    }
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+  exibirFeedback("Orçamento carregado do histórico!","ok");
+}
+function delOrc(num){
+  if(!confirm("Excluir orçamento "+num+"?"))return;
+  let hist = JSON.parse(localStorage.getItem('orcHistFixpoint')||'[]');
+  hist = hist.filter(o=>o.num!=num);
+  localStorage.setItem('orcHistFixpoint', JSON.stringify(hist));
+  exibeHistorico();
+}
+function geraPdfHist(num){
+  let o = JSON.parse(localStorage.getItem('orcHistFixpoint')||'[]').find(o=>o.num==num);
+  if(!o)return;
+  let est = document.getElementById('estado').value;
+  let par = document.getElementById('parcelas').value;
+  exibeOrc(num);
+  gerarPDF();
+  document.getElementById('estado').value = est;
+  document.getElementById('parcelas').value = par;
+}
+
+function gerarPDF(){
+  // ...Seu método de PDF aqui igual!
+}
+
+function gerarEtiqueta() {
+  // ...Seu método de etiqueta aqui igual!
+}
+
+function resetarCampos(){
+  // ...Seu método resetarCampos aqui igual!
+}
+
+    // PDF GERADOR
+    function gerarPDF(){
+      exibirFeedback("");
+      const numOrcamento = document.getElementById('numOrcamento').value;
+      const dataOrcamento = document.getElementById('dataOrcamento').value;
+      const cliente = document.getElementById('cliente').value.trim();
+      const endereco = document.getElementById('endereco').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const cidade = document.getElementById('cidade').value.trim();
+      const estado = document.getElementById('estado').value.trim();
+      const tel = document.getElementById('tel').value.trim();
+      const prazo = document.getElementById('prazo').value.trim();
+      const desconto = parseFloat(document.getElementById('desconto').value)||0;
+      const descTecnica = document.getElementById('descTecnica').value.trim();
+      const pagamento = document.querySelector('.pay-chip.selected')?.textContent.trim() || '';
+      const parcelas = pagamento==="Cartão" ? document.getElementById('parcelas').value : '';
+      let total = parseFloat(document.getElementById('total').innerText.replace(',', '.'))||0;
+      if(!cliente || !endereco || !cidade || !estado || !tel || !itens.length || !pagamento){
+        exibirFeedback("Preencha todos os campos obrigatórios, incluindo ao menos 1 item!", 'erro');
+        return;
+      }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      doc.addImage("C:\\Users\\mpola\\OneDrive\\Documents\\Fixpoint Info\\fixpointlogo.jpg", "JPEG", 170, 8, 25, 18);
+
+      // Cabeçalho
+      doc.setFont("helvetica", "bold"); doc.setFontSize(16);
+      doc.text("ORÇAMENTO", 105, 24, {align:"center"});
+      doc.setFontSize(12.5);
+      doc.text("Fix Point Informática", 105, 31, {align:"center"});
+      doc.setFontSize(11); doc.setFont("helvetica","normal");
+      doc.text(`Nº ${numOrcamento}`, 18, 40);
+
+      // Bloco cliente
+      const boxX = 35, boxY = 36, boxW = 160, boxH = 25;
+      doc.setDrawColor(197,226,253); doc.setLineWidth(0.7);
+      doc.rect(boxX, boxY, boxW, boxH, "S");
+      doc.setFontSize(10.3); doc.setFont("helvetica","bold");
+      doc.setTextColor(21,99,235);
+      doc.text("Dados do Cliente", boxX + 3, boxY + 6.1);
+      doc.setFont("helvetica","normal"); doc.setTextColor(40,40,40);
+      doc.text(`Nome: ${cliente} | E-mail: ${email} | Tel: ${tel}`, boxX + 3, boxY + 12.5);
+      doc.text(`Rua/Bairro: ${endereco} | Cidade: ${cidade} | UF: ${estado}`, boxX + 3, boxY + 17.8);
+
+      let y = boxY + boxH + 10;
+      doc.setDrawColor(14,119,189); doc.setFillColor(14,119,189); doc.setTextColor(255,255,255);
+      doc.roundedRect(16, y-6, 178, 9, 2, 2, "F");
+      doc.setFontSize(10.5); doc.setFont("helvetica","bold");
+      doc.text("UN.", 18, y); doc.text("DISCRIMINAÇÃO DOS PRODUTOS", 32, y);
+      doc.text("VALOR UNIT.", 140, y, {align:"right"}); doc.text("TOTAL", 195-18, y, {align:"right"});
+      y+=10; doc.setFontSize(10); doc.setFont("helvetica","normal"); doc.setTextColor(50,50,50);
+      let subtotal = 0;
+      itens.forEach((item, idx)=>{
+        let totItem = Number(item.qtd)*Number(item.valor);
+        subtotal += totItem;
+        doc.text(String(item.qtd), 18, y);
+        doc.text(item.nome, 32, y);
+        doc.text(`R$ ${Number(item.valor).toFixed(2)}`, 140, y, {align:"right"});
+        doc.text(`R$ ${totItem.toFixed(2)}`, 195-18, y, {align:"right"});
+        y+=6.5; if(y>240){ doc.addPage(); y=20;}
+      });
+      doc.setLineWidth(0.2); doc.setDrawColor(0,0,0);
+      doc.line(16, y, 195, y);
+      y+=9; doc.setFont("helvetica","normal");
+      doc.text("Subtotal", 140, y, {align:"right"});
+      doc.text(`R$ ${subtotal.toFixed(2)}`, 195-18, y, {align:"right"});
+      y += 6;
+      doc.text("Descontos", 140, y, {align:"right"});
+      doc.text(`R$ ${desconto.toFixed(2)}`, 195-18, y, {align:"right"});
+      y += 6;
+      doc.setFont("helvetica","bold"); doc.setFontSize(11.5);
+      doc.text(`TOTAL GERAL R$`, 140, y, {align:"right"});
+      doc.text(`R$ ${total.toFixed(2)}`, 195-18, y, {align:"right"});
+      doc.setFont("helvetica","normal"); doc.setFontSize(10);
+      y+=11;
+      doc.text("Descrição do serviço/problema/devolutiva técnica:", 16, y); y+=6;
+      let descArr = doc.splitTextToSize(descTecnica, 170);
+      doc.text(descArr, 16, y);
+      y += descArr.length*5 + 4;
+      doc.text(`Observações:`, 16, y); y += 6;
+      doc.text(`Prazo de entrega: ${prazo}`, 16, y); y += 6;
+      let parcelaMsg = "";
+      if(pagamento === "Cartão" && parcelas && parcelas > 1) {
+        let valorParcela = total / parseInt(parcelas);
+        parcelaMsg = ` - ${parcelas}x de R$ ${valorParcela.toFixed(2)}`;
+      }
+      doc.text(`Forma de pagamento: ${pagamento}${pagamento==="Cartão"?` (${parcelas}x)`:''}${parcelaMsg}`, 16, y);
+      doc.setFontSize(9.5); doc.setFont("helvetica","italic");
+      doc.text(`Guarujá, ${new Date().toLocaleDateString("pt-BR")}`, 16, 285);
+      doc.text("Contato/WhatsApp: (13) 97423-5962", 110, 285);
+      doc.save(`Orcamento_${cliente}_${numOrcamento}.pdf`);
+      salvarNoHistorico({
+        num:numOrcamento, data:dataOrcamento, cliente,endereco,email,cidade,estado,tel,
+        prazo, pagamento, parcelas, itens:JSON.parse(JSON.stringify(itens)),
+        desconto, total:total.toFixed(2), descTecnica
+      });
+      resetarCampos();
+      exibirFeedback("PDF gerado e orçamento salvo!", "ok");
+    }
+
+    function gerarEtiqueta() {
+      const numOrcamento = document.getElementById('numOrcamento').value;
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: [60, 20] });
+      doc.setFont("helvetica","bold");
+      doc.setFontSize(18);
+      doc.text(`Nº ${numOrcamento}`, 30, 12, {align: "center"});
+      doc.save(`Etiqueta_${numOrcamento}.pdf`);
+    }
+
+    function resetarCampos(){
+      document.getElementById('cliente').value = "";
+      document.getElementById('endereco').value = "";
+      document.getElementById('email').value = "";
+      document.getElementById('cidade').value = "";
+      document.getElementById('estado').value = "";
+      document.getElementById('tel').value = "";
+      document.getElementById('prazo').value = "";
+      document.getElementById('descTecnica').value = "";
+      document.getElementById('desconto').value = 0;
+      document.querySelectorAll('.pay-chip').forEach(x=>x.classList.remove('selected'));
+      document.querySelectorAll('.pay-group input').forEach(inp=>inp.checked=false);
+      document.getElementById('parcelas').value = 1;
+      itens = []; atualizaTabela();
+      document.getElementById('quantidadeItem').value = 1;
+      document.getElementById('nomeItem').value = "";
+      document.getElementById('valorItem').value = "";
+      mostraParcelasRadio();
+      atualizarTotais();
+      document.getElementById('cliente').focus();
+      document.getElementById('numOrcamento').value = getOrcamentoNumber();
+      document.getElementById('dataOrcamento').value = new Date().toLocaleDateString('pt-BR');
+    }
+
+  </script>
+  
+  <!-- Modal de Busca de Cliente -->
+  <div id="modalBuscaCliente" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%;
+    background:rgba(0,0,0,0.5); display:flex; justify-content:center; align-items:center; z-index:1000;">
+    <div style="background:#fff; padding:20px; border-radius:10px; width:400px; max-width:90%;">
+      <h3 style="margin-top:0; color:#2563eb;">Buscar Cliente</h3>
+      <input type="text" id="buscaClienteInput" placeholder="Digite nome, telefone ou email"
+             style="width:100%; padding:8px; margin-bottom:10px; border:1px solid #ccc; border-radius:5px;">
+      <div id="resultBuscaCliente" style="max-height:200px; overflow-y:auto; border:1px solid #ddd; padding:5px;
+           border-radius:5px; background:#fafafa;"></div>
+      <div style="text-align:right; margin-top:10px;">
+        <button onclick="fecharBuscaCliente()" style="padding:8px 12px; border:none; border-radius:6px;
+          background:#ef4444; color:white; cursor:pointer;">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cadastro de Clientes - Fix Point Informática
+  </title>
+  <link rel="icon" type="image/jpeg" href="C:\\Users\\mpola\\OneDrive\\Documents\\Fixpoint Info\\fixpointlogo.jpg">
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f0f4fb;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 760px;
+      margin: 40px auto;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 32px 32px 40px 32px;
+      box-shadow: 0 4px 16px rgba(37, 99, 235, 0.15);
+    }
+    h2 {
+      color: #2563eb;
+      margin-bottom: 28px;
+      text-align: center;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    label {
+      font-weight: 600;
+      margin-top: 16px;
+      display: block;
+      color: #1e293b;
+      font-size: 1rem;
+    }
+    input[type="text"],
+    input[type="email"] {
+      width: 100%;
+      padding: 10px 14px;
+      margin-top: 6px;
+      margin-bottom: 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.3s ease;
+      box-sizing: border-box;
+    }
+    input[type="text"]:focus,
+    input[type="email"]:focus {
+      border-color: #2563eb;
+      outline: none;
+      box-shadow: 0 0 6px #2563eb44;
+    }
+    .btn {
+      background: #2563eb;
+      color: #fff;
+      font-weight: 700;
+      padding: 14px 28px;
+      border: none;
+      border-radius: 12px;
+      margin-top: 20px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      width: 100%;
+      transition: background 0.25s ease;
+      box-shadow: 0 0 12px #2563eb33;
+      user-select: none;
+    }
+    .btn:hover {
+      background: #1e40af;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-top: 36px;
+      font-size: 0.95rem;
+      color: #334155;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 10px 10px;
+      text-align: left;
+    }
+    th {
+      background: #ebf2fe;
+      color: #1e40af;
+      font-weight: 700;
+    }
+    tbody tr:hover {
+      background-color: #f0f9ff;
+    }
+    .actions button {
+      background-color: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      margin-right: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: background-color 0.25s ease;
+    }
+    .actions button:hover {
+      background-color: #1e40af;
+    }
+    .actions button.del {
+      background-color: #ef4444;
+    }
+    .actions button.del:hover {
+      background-color: #b91c1c;
+    }
+    @media (max-width: 600px) {
+      .container {
+        margin: 20px;
+        padding: 20px;
+      }
+      table, thead, tbody, th, td, tr {
+        display: block;
+        width: 100%;
+      }
+      thead tr {
+        display: none;
+      }
+      tbody tr {
+        margin-bottom: 15px;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        padding: 12px;
+        background: #fff;
+      }
+      tbody td {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 8px;
+      }
+      tbody td::before {
+        content: attr(data-label);
+        font-weight: 700;
+        color: #2563eb;
+        flex: 1;
+      }
+      .actions {
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Cadastro de Clientes</h2>
+    <div>
+      <label for="cliNome">Nome</label>
+      <input type="text" id="cliNome" placeholder="Nome completo do cliente" autocomplete="off">
+      <label for="cliEmail">Email</label>
+      <input type="email" id="cliEmail" placeholder="exemplo@dominio.com" autocomplete="off">
+      <label for="cliTel">Whatsapp/Tel</label>
+      <input type="text" id="cliTel" placeholder="(00) 00000-0000" autocomplete="off">
+      <label for="cliEndereco">Rua/Bairro</label>
+      <input type="text" id="cliEndereco" placeholder="Endereço completo" autocomplete="off">
+      <label for="cliCidade">Cidade</label>
+      <input type="text" id="cliCidade" placeholder="Cidade" autocomplete="off">
+      <label for="cliEstado">Estado (UF)</label>
+      <input type="text" id="cliEstado" maxlength="2" placeholder="UF" autocomplete="off" style="text-transform:uppercase;">
+      <button class="btn" onclick="cadCliente()">Cadastrar Cliente</button>
+    </div>
+    <hr>
+    <input type="text" id="busca" placeholder="Buscar clientes..." oninput="listarClientes()" style="width: 100%; padding: 10px; font-size: 1rem; border-radius: 8px; border:1.5px solid #cbd5e1; box-sizing: border-box;">
+    <table>
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>Email</th>
+          <th>Tel</th>
+          <th>Endereço</th>
+          <th>Cidade</th>
+          <th>UF</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody id="tabelaClientes"></tbody>
+    </table>
+  </div>
+  <script>
+    function cadCliente(){
+      let c = {
+        nome: document.getElementById('cliNome').value.trim(),
+        email: document.getElementById('cliEmail').value.trim(),
+        tel: document.getElementById('cliTel').value.trim(),
+        endereco: document.getElementById('cliEndereco').value.trim(),
+        cidade: document.getElementById('cliCidade').value.trim(),
+        estado: document.getElementById('cliEstado').value.trim().toUpperCase()
+      };
+      if(!c.nome){ alert("Preencha o nome"); return; }
+      let clientes = JSON.parse(localStorage.getItem('clientesFP')||'[]');
+      clientes.unshift(c);
+      localStorage.setItem('clientesFP', JSON.stringify(clientes));
+      listarClientes();
+      // Limpa campos
+      Object.keys(c).forEach(k=>{
+        let el = document.getElementById('cli'+k.charAt(0).toUpperCase()+k.slice(1));
+        if(el) el.value="";
+      });
+    }
+    function listarClientes(){
+      let busca = document.getElementById('busca').value.trim().toLowerCase();
+      let clientes = JSON.parse(localStorage.getItem('clientesFP')||'[]');
+      let filtrados = clientes.filter(c=>Object.values(c).join(" ").toLowerCase().includes(busca));
+      let html = "";
+      filtrados.forEach((c,i)=>{
+        html += `<tr>
+          <td data-label="Nome">${c.nome||""}</td><td data-label="Email">${c.email||""}</td><td data-label="Tel">${c.tel||""}</td>
+          <td data-label="Endereço">${c.endereco||""}</td><td data-label="Cidade">${c.cidade||""}</td><td data-label="UF">${c.estado||""}</td>
+          <td data-label="Ações" class='actions'>
+            <button onclick="editCliente(${i})">Editar</button>
+            <button class="del" onclick="delCliente(${i})">DEL</button>
+          </td>
+        </tr>`;
+      });
+      document.getElementById('tabelaClientes').innerHTML = html;
+    }
+    function delCliente(idx){
+      if(!confirm("Excluir cliente?"))return;
+      let clientes = JSON.parse(localStorage.getItem('clientesFP')||'[]');
+      clientes.splice(idx,1);
+      localStorage.setItem('clientesFP', JSON.stringify(clientes));
+      listarClientes();
+    }
+    function editCliente(idx){
+      let clientes = JSON.parse(localStorage.getItem('clientesFP')||'[]');
+      let c = clientes[idx];
+      document.getElementById('cliNome').value = c.nome||"";
+      document.getElementById('cliEmail').value = c.email||"";
+      document.getElementById('cliTel').value = c.tel||"";
+      document.getElementById('cliEndereco').value = c.endereco||"";
+      document.getElementById('cliCidade').value = c.cidade||"";
+      document.getElementById('cliEstado').value = c.estado||"";
+      clientes.splice(idx,1);
+      localStorage.setItem('clientesFP', JSON.stringify(clientes));
+      listarClientes();
+    }
+    listarClientes();
+  </script>
+</body>
+</html>
